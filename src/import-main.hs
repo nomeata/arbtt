@@ -87,14 +87,14 @@ options =
                "output format, one of Show (default) or JSON "
      ]
 
-parseConduit :: DumpFormat -> Conduit BS.ByteString IO [TimeLogEntry CaptureData]
+parseConduit :: DumpFormat -> ConduitT BS.ByteString [TimeLogEntry CaptureData] IO ()
 parseConduit DFHuman = error "Cannot read back human format"
-parseConduit DFShow = C.lines =$= C.map ( (:[]) . read . BS.unpack)
+parseConduit DFShow = C.lines .| C.map ( (:[]) . read . BS.unpack)
 parseConduit DFJSON =
         conduitParser (ignoreWhiteSpace json)
-    =$= C.map snd
-    =$= C.catMaybes
-    =$= tlConduit
+    .| C.map snd
+    .| C.catMaybes
+    .| tlConduit
   where
     tlConduit = C.mapM $ \ v ->
         case parseEither oneOrMany v of
@@ -109,8 +109,8 @@ parseConduit DFJSON =
     ignoreWhiteSpace p = skipSpace *> option Nothing (Just <$> p)
 
 binaryConduit :: ListOfStringable a =>
-    Conduit [(TimeLogEntry a, Maybe a)] IO (Flush BS.ByteString)
-binaryConduit = C.map (map go) =$= C.concatMap chunk
+    ConduitT [(TimeLogEntry a, Maybe a)] (Flush BS.ByteString) IO ()
+binaryConduit = C.map (map go) .| C.concatMap chunk
   where
     go (x,prev) = BSL.toStrict $ ls_encode strs x
         where strs = maybe [] listOfStrings prev
@@ -139,14 +139,14 @@ main = do
 
   h <- openBinaryFile (optLogFile flags) AppendMode
   runConduit $ C.sourceHandle stdin
-    =$= parseConduit (optFormat flags)
-    =$= stutterList
-    =$= binaryConduit
-    =$= C.sinkHandleFlush h
+    .| parseConduit (optFormat flags)
+    .| stutterList
+    .| binaryConduit
+    .| C.sinkHandleFlush h
   hClose h
 
 
-stutter :: Monad m => Conduit (TimeLogEntry a) m (TimeLogEntry a, Maybe a)
+stutter :: Monad m => ConduitT (TimeLogEntry a) (TimeLogEntry a, Maybe a) m ()
 stutter =
     loop Nothing
   where
@@ -158,7 +158,7 @@ stutter =
                 yield (x, prev)
                 loop (Just (tlData x))
 
-stutterList :: Monad m => Conduit [TimeLogEntry a] m [(TimeLogEntry a, Maybe a)]
+stutterList :: Monad m => ConduitT [TimeLogEntry a] [(TimeLogEntry a, Maybe a)] m ()
 stutterList =
     loop Nothing
   where

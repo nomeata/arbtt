@@ -5,7 +5,7 @@ module Categorize where
 
 import Data
 
-import qualified Text.Regex.PCRE.Light.Text as RE
+import qualified Text.Regex.Pcre2.MyText as RE
 import qualified Data.MyText as T
 import Data.MyText (Text)
 import Control.Applicative (empty, (<*), (<$), (<$>))
@@ -32,7 +32,7 @@ import Text.Show.Functions
 import Text.Parsec
 import Text.Parsec.ExprFail
 import Text.Parsec.Token
-import Data.Time.Format(defaultTimeLocale, iso8601DateFormat)
+import Data.Time.Format(defaultTimeLocale)
 import Data.Time.Zones
 import Debug.Trace
 import Text.Printf
@@ -253,11 +253,11 @@ checkRegex :: CondPrim -> CondPrim -> Erring CondPrim
 checkRegex (CondString getStr) (CondRegex getRegex) = Right $ CondCond $ \ctx -> do
         str <- getStr ctx
         regex <- getRegex ctx
-        tail <$> RE.match regex str [RE.exec_no_utf8_check]
+        RE.match regex str
 checkRegex (CondString getStr) (CondRegexList getRegexList) = Right $ CondCond $ \ctx -> do
         str <- getStr ctx
         regexes <- getRegexList ctx
-        tail <$> msum (map (\regex -> RE.match regex str [RE.exec_no_utf8_check]) regexes)
+        msum (map (\regex -> RE.match regex str) regexes)
 checkRegex cp1 cp2 = Left $
         printf "Cannot apply =~ to an expression of type %s and type %s"
                (cpType cp1) (cpType cp2)
@@ -398,7 +398,7 @@ formatDate :: CondPrim -> Erring CondPrim
 formatDate (CondDate df) = Right $ CondString $ \ctx ->
   let tz = zonedTimeZone (cCurrentTime ctx)
       local = utcToLocalTime tz `fmap` df ctx
-   in T.pack . formatTime defaultTimeLocale (iso8601DateFormat Nothing) <$> local
+   in T.pack . formatTime defaultTimeLocale "%Y-%m-%d" <$> local
 formatDate cp = Left $ printf
   "Cannot format an expression of type %s, only $date." (cpType cp)
 
@@ -464,7 +464,7 @@ parseCondPrim = choice
         ]
 
 parseRegex :: Parser RE.Regex
-parseRegex = fmap (flip RE.compile [] . T.pack) $ lexeme lang $ choice
+parseRegex = (either fail return . RE.compile . T.pack =<<) $ lexeme lang $ choice
         [ between (char '/') (char '/') (many1 (noneOf "/"))
         , do _ <- char 'm'
              c <- anyChar

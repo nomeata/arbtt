@@ -435,8 +435,10 @@ renderXSV (ListOfIntervals title dats) = listOfIntervals dats
 -- A bit code-smelly here.
 renderXSV (RepeatedReportResults cat reps) = title : fields
   where
-    title = cat : head (renderXSV (snd (head reps)))
-    fields = concatMap (\(v,rr) -> map (v:) (tail (renderXSV rr))) reps
+    title = cat : case reps of
+        (_,rr) : _ -> concat (take 1 (renderXSV rr))
+        [] -> []
+    fields = concatMap (\(v,rr) -> map (v:) (drop 1 (renderXSV rr))) reps
 
 renderWithDelimiter :: String -> [[String]] -> String
 renderWithDelimiter delim datasource =

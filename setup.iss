@@ -31,7 +31,6 @@ Source: "dist\build\arbtt-dump\arbtt-dump.exe"; DestDir: "{app}\bin"
 Source: "dist\build\arbtt-stats\arbtt-stats.exe"; DestDir: "{app}\bin"
 Source: "dist\build\arbtt-capture\arbtt-capture.exe"; DestDir: "{app}\bin"
 Source: "dist\build\arbtt-recover\arbtt-recover.exe"; DestDir: "{app}\bin"
-Source: "C:\Programme\GnuWin32\bin\pcre3.dll"; DestDir: "{app}\bin"
 Source: "categorize.cfg"; DestDir: "{userappdata}\arbtt"; Flags: onlyifdoesntexist uninsneveruninstall
 Source: "doc\users_guide\*.*"; DestDir: "{app}\doc";
 

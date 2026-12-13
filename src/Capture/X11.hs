@@ -106,7 +106,7 @@ myFetchName d w = do
                 (\_ -> getTextProperty d w wM_NAME)
 
             extract prop = do l <- wcTextPropertyToTextList d prop
-                              return $ if null l then "" else head l
+                              return $ fromMaybe "" (listToMaybe l)
 
         bracket getProp (xFree . tp_value) extract
             `catchIOError` \_ -> return ""

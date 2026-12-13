@@ -20,7 +20,7 @@ You can uninstall arbtt using the provided uninstaller. Please terminate the arb
 Third party components copyright notice
 =======================================
 
-arbtt ships with pcre3.dll from the PCRE library, copyright 1997-2006 University of Cambridge, governed under this license:
+arbtt includes the PCRE2 library, copyright University of Cambridge, governed under this license:
 
 Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
 

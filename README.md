@@ -102,9 +102,7 @@ arbtt under Windows, you need to install the Haskell Platform. Because the
 Haskell Platform ships an older version of the w32api package from mingw, you
 also need to download `w32api-3.14-mingw32-dev.tar.gz` and copy at least the files
 `include/psapi.h` and `lib/libpsapi.a` over the files installed by the Haskell
-Platform. For the `pcre-light` package, you need to install the `pcre` library.
-Unless you run a German version of Windows, you’ll need to adjust the path to
-the `pcre3.dll` file in `setup.iss`. Install `Inno Setup`. Create the documentation
+Platform. Install `Inno Setup`. Create the documentation
 (`make -C doc`) and configure arbtt with the `--with-ISCC-flag`:
 
     $ wine runhaskell Setup.hs configure --with-ISCC='C:\Programme\Inno Setup 5\ISCC.exe'

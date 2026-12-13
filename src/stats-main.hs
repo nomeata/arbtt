@@ -13,9 +13,10 @@ import Data.Version (showVersion)
 import Control.DeepSeq
 import Control.Applicative
 import qualified Data.ByteString.Lazy as BS
-import Data.ByteString.Lazy.Progress
 import System.ProgressBar
 import TermSize
+import System.IO.Unsafe (unsafeInterleaveIO)
+import Data.Word (Word64)
 import qualified Data.MyText as T
 import qualified Data.Text.Lazy as TL
 import Data.Time.Zones
@@ -235,3 +236,16 @@ import Graphics.Rendering.Chart.Gtk
                        defaultLayout1
           do renderableToWindow (toRenderable layout) 800 600
 -}
+
+-- | Calls the tracker whenever a chunk of the lazy ByteString is consumed.
+-- (Inlined from bytestring-progress)
+trackProgressWithChunkSize :: Word64 -> (Word64 -> Word64 -> IO ()) ->
+                              BS.ByteString -> IO BS.ByteString
+trackProgressWithChunkSize chunkSize tracker = runLoop 0
+ where
+  runLoop x bstr | BS.null bstr = return BS.empty
+                 | otherwise    = unsafeInterleaveIO $ do
+    let (first,rest) = BS.splitAt (fromIntegral chunkSize) bstr
+        amtRead      = fromIntegral (BS.length first)
+    tracker amtRead (x + amtRead)
+    (first `BS.append`) <$> runLoop (x + amtRead) rest
